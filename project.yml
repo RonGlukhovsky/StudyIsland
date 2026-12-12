@@ -1,0 +1,40 @@
+# XcodeGen spec: `xcodegen generate` turns this file into StudyIsland.xcodeproj.
+# Edit this file (not the .xcodeproj) when you add settings or targets.
+name: StudyIsland
+options:
+  bundleIdPrefix: com.ron
+  deploymentTarget:
+    macOS: "14.0"
+targets:
+  StudyIsland:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+      # Bundled so the first-run window can install the Claude Code hooks.
+      - path: scripts
+        buildPhase: resources
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: StudyIsland
+        LSMinimumSystemVersion: "14.0"
+        # LSUIElement = "agent" app: no Dock icon, no menu bar menu.
+        LSUIElement: true
+        # Text macOS shows in the calendar permission prompt.
+        NSCalendarsFullAccessUsageDescription: "StudyIsland מציג באי את השיעור הבא ואת ההגשות הקרובות מהיומן שלך."
+        NSCalendarsUsageDescription: "StudyIsland מציג באי את השיעור הבא ואת ההגשות הקרובות מהיומן שלך."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ron.StudyIsland
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        # Local-only app: sign "ad hoc" so it runs without an Apple developer account.
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_HARDENED_RUNTIME: NO
+        # Ad-hoc signatures change on every build, so macOS would forget permissions
+        # (like calendar access) after each rebuild. A fixed "designated requirement"
+        # based on the bundle id keeps the permission across rebuilds.
+        OTHER_CODE_SIGN_FLAGS: "--requirements $(SRCROOT)/Support/requirements.txt"
