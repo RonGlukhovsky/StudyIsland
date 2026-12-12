@@ -81,7 +81,7 @@ enum Snapshot {
             model.demoCourses = ["חדו״א 2", "מבוא למדמ״ח", "הסתברות", "פיזיקה 1", "אלגברה לינארית", "מערכות ספרתיות"]
             let typed = CoursePaletteModel(calendar: nil, focus: nil)
             typed.demoCourses = model.demoCourses
-            typed.query = "פמ"
+            typed.query = "אל"
             let actions = CoursePaletteModel(calendar: nil, focus: nil)
             actions.course = "פיזיקה 1"
             actions.actions = [

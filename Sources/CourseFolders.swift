@@ -117,7 +117,7 @@ enum CourseFolders {
         let cJoined = c.joined(), fJoined = f.joined()
         guard !cJoined.isEmpty, !fJoined.isEmpty else { return 0 }
         if cJoined == fJoined { return 100 }
-        if Set(f).isSubset(of: Set(c)) || Set(c).isSubset(of: Set(f)) { return 80 }   // "פונקציות מרוכבות" ⊂ "פונקציות מרוכבות 1"
+        if Set(f).isSubset(of: Set(c)) || Set(c).isSubset(of: Set(f)) { return 80 }   // "חדו״א 2" ⊂ "חדו״א 2 מורחב"
         if fJoined.count >= 3, cJoined.contains(fJoined) { return 60 }
         if cJoined.count >= 3, fJoined.contains(cJoined) { return 60 }
         // Every folder word appears in the course name, allowing one typo in long words

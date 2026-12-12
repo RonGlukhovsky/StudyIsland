@@ -56,7 +56,7 @@ struct IslandAlert: Equatable {
     let created = Date()
     let kind: Kind
     let project: String       // project name, or course name for classSoon
-    var detail: String? = nil // e.g. "בעוד 15 דק׳ · טאוב 2"
+    var detail: String? = nil // e.g. "בעוד 15 דק׳ · בניין 1 · 12"
     var minutes: Int? = nil   // classSoon: minutes until class
 
     /// Short text for the "peek" (the island widens a little and shows this).
@@ -163,7 +163,7 @@ final class AgentStore {
         }
     }
 
-    /// Automated runs today, per project (for the small gray "OS · 3 אוטומטיות היום" line).
+    /// Automated runs today, per project (for the small gray "notes-bot · 3 אוטומטיות היום" line).
     private(set) var automatedToday: [String: Int] = [:]
     @ObservationIgnored private var automatedIDs: Set<String> = []
     @ObservationIgnored private var automatedDay = ""

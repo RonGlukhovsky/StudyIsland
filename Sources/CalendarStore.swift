@@ -25,7 +25,7 @@ struct Deadline: Identifiable, Equatable {
     let id: String
     let title: String
     let date: Date
-    /// Short course name (the course folder's name), when we could tell. Shown as "מבני נתונים · HW4".
+    /// Short course name (the course folder's name), when we could tell. Shown as "מבוא למדמ״ח · HW4".
     var course: String? = nil
 
     var displayTitle: String {
@@ -217,7 +217,7 @@ final class CalendarStore {
     private static func rawCourse(_ event: EKEvent) -> (number: String?, name: String) {
         var (course, _) = splitTitle(event.title ?? "")
         var number: String?
-        // "01140071 - פיזיקה 1" (course number) or "30 - פונקציות מרוכבות" (group number)
+        // "01140071 - פיזיקה 1" (course number) or "30 - חדו״א 2" (group number)
         if let r = course.range(of: #"^\s*\d+\s*[-–]\s*"#, options: .regularExpression), r.upperBound < course.endIndex {
             let digits = course[r].filter(\.isNumber)
             if digits.count >= 6 { number = String(digits) }
@@ -303,7 +303,7 @@ final class CalendarStore {
             .sorted { $0.date < $1.date }
     }
 
-    /// Moodle's course name ("מבוא למבני נתונים ואלגוריתמים", maybe with a number) → the short folder name.
+    /// Moodle's course name ("מבוא למדעי המחשב", maybe with a number) → the short folder name.
     static func courseFolderName(moodle: String?) -> String? {
         guard let moodle else { return nil }
         // "01040012.200" → course number "01040012" → folder (your choice, else Config's table)

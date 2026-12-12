@@ -205,8 +205,8 @@ enum CourseLinks {
     }
 }
 
-/// Forgiving search for Hebrew course names: "מדח" finds מד״ח, "פורי" finds פורייה,
-/// "מבנ נתו" finds מבני נתונים, final letters (ם/מ) and quotes don't matter.
+/// Forgiving search for Hebrew course names: "מדח" finds מד״ח, "הסת" finds הסתברות,
+/// "מבו מדע" finds מבוא למדעי המחשב, final letters (ם/מ) and quotes don't matter.
 enum FuzzyMatch {
     static func normalize(_ text: String) -> String {
         let finals: [Character: Character] = ["ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ"]
@@ -228,7 +228,7 @@ enum FuzzyMatch {
         let typedWords = normalize(query).split(separator: " ")
         let nameWords = n.split(separator: " ")
         if typedWords.count > 1, typedWords.allSatisfy({ t in nameWords.contains { $0.hasPrefix(t) } }) { return 70 }
-        // Acronym: first letters of the words ("פמ" → פונקציות מרוכבות).
+        // Acronym: first letters of the words ("אל" → אלגברה לינארית).
         let initials = String(nameWords.compactMap(\.first))
         if initials.hasPrefix(q) { return 60 }
         // Letters in order, with gaps ("פנקצ").

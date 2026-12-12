@@ -3,7 +3,7 @@ import Foundation
 /// Moodle's calendar export knows each deadline's course (the CATEGORIES line),
 /// but macOS Calendar doesn't show it to apps. So we download the same export
 /// that your subscribed calendar uses (its title is the export link) and read:
-///     SUMMARY: "יש להגיש את 'HW4'"   CATEGORIES: "מבוא למבני נתונים"
+///     SUMMARY: "יש להגיש את 'HW4'"   CATEGORIES: "מבוא למדעי המחשב"
 /// The result (title → course) is cached in ~/.study-island/moodle-courses.json.
 /// The link contains a private token: it is never logged, printed or saved by us.
 enum MoodleCourses {
