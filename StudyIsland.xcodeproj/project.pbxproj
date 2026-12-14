@@ -38,6 +38,7 @@
 		B7FCAFF238A522592E8B34DA /* approve.sh in Resources */ = {isa = PBXBuildFile; fileRef = 0082966D6427B8B9689E0F95 /* approve.sh */; };
 		C6BAEB809063CD0E123689FD /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = F975A4CD761D18D1051BB0D0 /* Config.swift */; };
 		D2C1CAC6AB993EF5F0234BCE /* install.sh in Resources */ = {isa = PBXBuildFile; fileRef = 0D6D1237343E1B19AF8ABA40 /* install.sh */; };
+		D3E516711BE8F12EEB96AD84 /* Submitted.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93AA17E5E55B092D95797010 /* Submitted.swift */; };
 		DDD72F9E931A47EBAFD6FD0F /* Approvals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16FF8AD60C8DEF85A41278FB /* Approvals.swift */; };
 		E0782A0A83BD71D3D418B5D9 /* Wellness.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB17989190CAA2989B036B67 /* Wellness.swift */; };
 		E21832BC35716B2F52FF1D4C /* FocusShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9113E39B7D434507B6C4D396 /* FocusShortcuts.swift */; };
@@ -64,6 +65,7 @@
 		88E26E8BFEDE0F5FFFF809D9 /* CourseFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseFolders.swift; sourceTree = "<group>"; };
 		8D36382C864E8DFC50034B0A /* CalendarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStore.swift; sourceTree = "<group>"; };
 		9113E39B7D434507B6C4D396 /* FocusShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusShortcuts.swift; sourceTree = "<group>"; };
+		93AA17E5E55B092D95797010 /* Submitted.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Submitted.swift; sourceTree = "<group>"; };
 		97E9ADAB5416D9B6852CCA83 /* Shelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shelf.swift; sourceTree = "<group>"; };
 		9B7A55949C6ECBC1DBB98C42 /* CoursePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoursePalette.swift; sourceTree = "<group>"; };
 		A263AA81DAC688B6FB7FE35C /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 				97E9ADAB5416D9B6852CCA83 /* Shelf.swift */,
 				35C3178B1470D71000CD62B6 /* Snapshot.swift */,
 				B063CFA29706640FEFB657E2 /* StudyIslandApp.swift */,
+				93AA17E5E55B092D95797010 /* Submitted.swift */,
 				EA54A98D691EA44C5565BC56 /* TodoPanel.swift */,
 				5F304A475BF82D7352E5A452 /* TodoStore.swift */,
 				B015A38088F5E99122D8EBAA /* Usage.swift */,
@@ -248,6 +251,7 @@
 				3E1781EC88B3839A96871AE4 /* Shelf.swift in Sources */,
 				8D5CADBB2852DB46778C0F2E /* Snapshot.swift in Sources */,
 				732E3D768EDE5C160F24AAB2 /* StudyIslandApp.swift in Sources */,
+				D3E516711BE8F12EEB96AD84 /* Submitted.swift in Sources */,
 				586DFB5276D0370AB5CEE1F2 /* TodoPanel.swift in Sources */,
 				B529859FE68C3068D5B33282 /* TodoStore.swift in Sources */,
 				87242F8113D2841A437D7773 /* Usage.swift in Sources */,

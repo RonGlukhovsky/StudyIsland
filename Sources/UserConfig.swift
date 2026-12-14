@@ -5,11 +5,15 @@ import Foundation
 ///   {
 ///     "coursesFolder": "~/Documents/Courses",          one sub-folder per course
 ///     "moodleCourseNumbers": { "01040012": "חדו״א 1" } Moodle course number → course folder name
+///     "tasksFile": "~/notes/tasks.yaml",               optional: your own task list, to hide submitted work (Submitted.swift)
+///     "tasksName": "My tasks"                          optional: what to call it in the menu
 ///   }
 /// Created by the first-run window (Onboarding). Edit it by hand any time and restart the app.
 struct UserConfig: Codable {
     var coursesFolder = "~/Documents"
     var moodleCourseNumbers: [String: String] = [:]
+    var tasksFile: String? = nil
+    var tasksName = "קובץ משימות"
 
     static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".study-island/config.json")
     static var exists: Bool { FileManager.default.fileExists(atPath: url.path) }
@@ -22,6 +26,8 @@ struct UserConfig: Codable {
         var config = UserConfig()
         if let folder = saved.coursesFolder { config.coursesFolder = folder }
         if let numbers = saved.moodleCourseNumbers { config.moodleCourseNumbers = numbers }
+        config.tasksFile = saved.tasksFile
+        if let name = saved.tasksName { config.tasksName = name }
         return config
     }
 
@@ -37,5 +43,7 @@ struct UserConfig: Codable {
     private struct Partial: Decodable {
         var coursesFolder: String?
         var moodleCourseNumbers: [String: String]?
+        var tasksFile: String?
+        var tasksName: String?
     }
 }

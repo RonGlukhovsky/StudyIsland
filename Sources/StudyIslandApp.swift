@@ -199,6 +199,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             // tests: /eyes-test, /water-test, /pet-test?xp=100 or ?level=3
             // tests: /palette (open it), /shelf-test?path=/file, /usage (today's numbers)
+            // test: /submit-test marks the last radar item "הגשתי ✓", /submit-test?undo=1 takes it back
+            if path == "/submit-test" {
+                let undo = parts.count > 1 && parts[1] == "undo=1"
+                return DispatchQueue.main.sync {
+                    guard let cal = self?.calendar else { return "no calendar" }
+                    if undo, let d = cal.doneToday.first(where: { $0.mark == .done(manual: true) }) {
+                        cal.undoSubmitted(d)
+                    } else if !undo, let d = cal.deadlines.last {
+                        cal.markSubmitted(d)
+                    }
+                    return "open=\(cal.deadlines.count) doneToday=\(cal.doneToday.count)"
+                }
+            }
             if path == "/palette" {
                 DispatchQueue.main.async { self?.palette?.show() }
                 return "ok"
@@ -294,7 +307,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return "- \(title) [\(cal.source.title)] \(tags.joined(separator: ","))"
         }
         // Deadline titles as shown (cleaned + course), to check the cleanup.
-        for d in calendar.deadlines { lines.append("deadline: \(d.displayTitle) | \(d.whenText)") }
+        for d in calendar.deadlines { lines.append("deadline: \(d.displayTitle) | \(d.whenText)\(d.mark == .deferred ? " | deferred" : "") | match: \(SubmittedTasks.shared.match(d)?.id ?? "-")") }
+        for d in calendar.doneToday { lines.append("done today: \(d.displayTitle) | \(d.mark == .done(manual: true) ? "manual" : "tasks file")") }
+        lines.append("hidden as handed in: \(SubmittedTasks.shared.hiddenCount)")
+        lines.append(SubmittedTasks.shared.menuLine ?? "tasks file: not set")
         lines.append("courses: " + calendar.upcomingCourses.joined(separator: " | "))
         lines.append("moodle courses: " + MoodleCourses.allCourses.joined(separator: " | "))
         for (name, into) in CourseNames.autoMerged { lines.append("merged: \(name) → \(into)") }

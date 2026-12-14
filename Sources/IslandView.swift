@@ -319,8 +319,8 @@ private struct ExpandedContent: View {
             }
 
             // Deadlines radar
-            if !calendar.deadlines.isEmpty {
-                DeadlinesSection(deadlines: calendar.deadlines)
+            if !(calendar.deadlines.isEmpty && calendar.doneToday.isEmpty) {
+                DeadlinesSection(deadlines: calendar.deadlines + calendar.doneToday, calendar: calendar)
                 Divider().overlay(.white.opacity(0.1))
             }
 
@@ -577,7 +577,9 @@ private struct ClassRow: View {
 /// Deadlines radar: only the next deadline, plus a small "עוד N ▾" button.
 /// Open, it shows the next ones in a short list you can scroll (with the trackpad/wheel).
 private struct DeadlinesSection: View {
+    /// Still to do first, then what you handed in today (crossed out).
     let deadlines: [Deadline]
+    let calendar: CalendarStore
     @State private var open = false          // closes again every time the island closes
     static let visibleRows = 5
     static let rowHeight: CGFloat = 22
@@ -585,7 +587,7 @@ private struct DeadlinesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                DeadlineRow(deadline: deadlines[0])
+                DeadlineRow(deadline: deadlines[0], calendar: calendar)
                 if deadlines.count > 1 {
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { open.toggle() }
@@ -608,7 +610,7 @@ private struct DeadlinesSection: View {
                 let rest = Array(deadlines.dropFirst())
                 ScrollView(.vertical, showsIndicators: rest.count > Self.visibleRows) {
                     VStack(alignment: .leading, spacing: 4) {
-                        ForEach(rest) { DeadlineRow(deadline: $0) }
+                        ForEach(rest) { DeadlineRow(deadline: $0, calendar: calendar) }
                     }
                 }
                 .frame(height: CGFloat(min(rest.count, Self.visibleRows)) * Self.rowHeight)
@@ -619,21 +621,61 @@ private struct DeadlinesSection: View {
 }
 
 /// One line of the radar: colored dot, title, "בעוד 3 ימים".
+/// Hover → "הגשתי ✓". Done today → crossed out (yours can be undone with ↺).
 private struct DeadlineRow: View {
     let deadline: Deadline
+    let calendar: CalendarStore
+    @State private var hovering = false
+
+    private var isDone: Bool { if case .done = deadline.mark { true } else { false } }
 
     var body: some View {
         HStack(spacing: 8) {
-            Circle().fill(deadline.color).frame(width: 8, height: 8)
+            if isDone {
+                Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(.green)
+                    .frame(width: 8)
+            } else {
+                Circle().fill(deadline.color).frame(width: 8, height: 8)
+            }
             Text(deadline.displayTitle)
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(.white.opacity(isDone ? 0.4 : 0.9))
+                .strikethrough(isDone, color: .white.opacity(0.4))
                 .lineLimit(1)
+            if deadline.mark == .deferred {
+                Text("נדחה")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.orange)
+                    .padding(.horizontal, 5).padding(.vertical, 1)
+                    .background(.orange.opacity(0.15), in: Capsule())
+            }
             Spacer(minLength: 8)
-            Text(deadline.whenText)
-                .font(.system(size: 11).monospacedDigit())
-                .foregroundStyle(deadline.color.opacity(0.9))
+            if deadline.mark == .done(manual: true) {
+                Button { calendar.undoSubmitted(deadline) } label: {
+                    Label("בטל", systemImage: "arrow.uturn.backward")
+                        .font(.system(size: 10, weight: .medium)).foregroundStyle(.white.opacity(0.6))
+                }
+                .buttonStyle(.plain)
+            } else if isDone {
+                Text("הוגש").font(.system(size: 11)).foregroundStyle(.green.opacity(0.7))
+            } else if hovering {
+                Button { withAnimation { calendar.markSubmitted(deadline) } } label: {
+                    Text("הגשתי ✓")
+                        .font(.system(size: 10, weight: .semibold)).foregroundStyle(.green)
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(.green.opacity(0.15), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+            } else {
+                Text(deadline.whenText)
+                    .font(.system(size: 11).monospacedDigit())
+                    .foregroundStyle(deadline.color.opacity(0.9))
+                    .fixedSize()
+            }
         }
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
     }
 }
 

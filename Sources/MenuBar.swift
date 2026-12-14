@@ -64,10 +64,15 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             menu.addItem(header("אין הגשות קרובות 🎉"))
         } else {
             for d in calendar.deadlines.prefix(10) {
-                let line = NSMenuItem(title: "\(d.emoji)  \(d.displayTitle) — \(d.whenText)", action: nil, keyEquivalent: "")
+                let tag = d.mark == .deferred ? " (נדחה)" : ""
+                let line = NSMenuItem(title: "\(d.emoji)  \(d.displayTitle)\(tag) — \(d.whenText)", action: nil, keyEquivalent: "")
                 line.isEnabled = false
                 menu.addItem(line)
             }
+        }
+        // Where "already handed in" comes from, and how fresh it is.
+        if let source = SubmittedTasks.shared.menuLine {
+            menu.addItem(header(source))
         }
 
         // Work day

@@ -27,7 +27,9 @@ servers, no accounts, and no AI calls: everything runs locally from your calenda
 - **Next class** with a countdown, alerts 60 and 15 minutes before, and an automatic **class mode**
   that silences everything during class and tells you what finished when it ends.
 - **Deadlines radar** from a Moodle (or any) calendar subscription: the next deadline, expandable list,
-  cleaned titles with the course name.
+  cleaned titles with the course name. Hover a row → **"הגשתי ✓"** (handed in) crosses it out for the day.
+  Optional: point `tasksFile` in `~/.study-island/config.json` at your own YAML task list (read-only) and
+  items marked `done` disappear, `deferred` ones get a tag.
 - **Focus timer** per course (25/50 min), morning **briefing** and evening **"what I did today"** recap.
 - **Open course** palette (⌃⌥C): fuzzy Hebrew search → open the folder, the Moodle page,
   the latest file, or start a focus block.

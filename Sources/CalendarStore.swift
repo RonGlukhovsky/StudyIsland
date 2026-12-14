@@ -27,6 +27,11 @@ struct Deadline: Identifiable, Equatable {
     let date: Date
     /// Short course name (the course folder's name), when we could tell. Shown as "מבוא למדמ״ח · HW4".
     var course: String? = nil
+    /// Moodle course number ("01040012"), to match it to your tasks file.
+    var courseNumber: String? = nil
+    /// Still to do, postponed ("נדחה"), or handed in today (crossed out). See Submitted.swift.
+    enum Mark: Equatable { case open, deferred, done(manual: Bool) }
+    var mark: Mark = .open
 
     var displayTitle: String {
         guard let course else { return title }
@@ -104,7 +109,11 @@ final class CalendarStore {
             DispatchQueue.main.asyncAfter(deadline: .now() + max(1, now.end.timeIntervalSinceNow + 1), execute: check)
         }
     }
+    /// What's still to do (everything else uses this: briefing, menu, "next deadline").
     private(set) var deadlines: [Deadline] = []
+    /// Handed in today: shown crossed out at the end of the radar until midnight.
+    private(set) var doneToday: [Deadline] = []
+    @ObservationIgnored private var allDeadlines: [Deadline] = []
     /// All calendars macOS knows about, for the menu bar pickers.
     private(set) var calendars: [EKCalendar] = []
 
@@ -151,16 +160,32 @@ final class CalendarStore {
         upcomingCourses = findUpcomingCourses()      // first: it also learns which names are the same course
         nextClass = findNextClass()
         currentClass = findCurrentClass()
-        deadlines = findDeadlines()
+        setDeadlines(findDeadlines())
         // Moodle export links (subscribed deadline calendars whose title is the link): read the courses.
         let links = calendars.filter { effectiveDeadlineCalendarIDs.contains($0.calendarIdentifier) && ($0.title.hasPrefix("http") || $0.title.hasPrefix("webcal")) }
             .map(\.title)
         MoodleCourses.refreshIfNeeded(links: links) { [weak self] in
             guard let self else { return }
-            self.deadlines = self.findDeadlines()
+            self.setDeadlines(self.findDeadlines())
         }
         checkClassAlerts()
         checkClassModeTransition()
+    }
+
+    private func setDeadlines(_ all: [Deadline]) {
+        allDeadlines = all
+        SubmittedTasks.shared.reloadIfChanged()
+        (deadlines, doneToday) = SubmittedTasks.shared.split(all)
+    }
+
+    /// "הגשתי ✓" on a radar row (kept only in ~/.study-island/submitted.json).
+    func markSubmitted(_ deadline: Deadline) {
+        SubmittedTasks.shared.markSubmitted(deadline.id)
+        setDeadlines(allDeadlines)
+    }
+    func undoSubmitted(_ deadline: Deadline) {
+        SubmittedTasks.shared.undo(deadline.id)
+        setDeadlines(allDeadlines)
     }
 
     /// If you haven't picked class calendars yet, guess by name (e.g. "Courses", "CheeseFork").
@@ -293,11 +318,14 @@ final class CalendarStore {
                 let date: Date = event.isAllDay ? event.endDate : event.startDate
                 let raw = event.title ?? ""
                 // Course: look for a known course in the title, place, notes or link of the event.
+                let moodle = MoodleCourses.course(forTitle: raw)
+                let number = moodle.map { String($0.prefix { $0.isNumber }) }
                 let context = [raw, event.location ?? "", event.notes ?? "", event.url?.absoluteString ?? ""].joined(separator: " ")
                 return Deadline(id: "\(event.eventIdentifier ?? "")@\(event.startDate.timeIntervalSince1970)",
                                 title: Self.cleanDeadlineTitle(raw), date: date,
-                                course: Self.courseFolderName(moodle: MoodleCourses.course(forTitle: raw))
-                                    ?? CourseFolders.course(mentionedIn: context, knownCourses: upcomingCourses))
+                                course: Self.courseFolderName(moodle: moodle)
+                                    ?? CourseFolders.course(mentionedIn: context, knownCourses: upcomingCourses),
+                                courseNumber: (number?.count ?? 0) >= 6 ? number : nil)
             }
             .filter { $0.date > now }
             .sorted { $0.date < $1.date }
@@ -358,10 +386,11 @@ final class CalendarStore {
     /// Snapshots only: today's classes.
     var demoDayClasses: [ClassInfo]?
 
-    func setDemo(next: ClassInfo?, deadlines: [Deadline], current: ClassInfo? = nil) {
+    func setDemo(next: ClassInfo?, deadlines: [Deadline], current: ClassInfo? = nil, done: [Deadline] = []) {
         nextClass = next
         currentClass = current
         self.deadlines = deadlines
+        doneToday = done
         hasAccess = true
     }
 }
