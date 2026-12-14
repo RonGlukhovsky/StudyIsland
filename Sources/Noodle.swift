@@ -85,10 +85,11 @@ final class NoodleController {
     func show() { show(mode: .standUp) }
 
     /// Water reminder: a smaller Noodle holding a glass. "שתיתי" / "אחר כך".
-    func showWater() {
+    /// `first`: always the first line (for the /water-test?first=1 route).
+    func showWater(first: Bool = false) {
         guard !state.visible else { return }
         show(mode: .water)
-        state.prompt = NoodleLines.water.randomElement()!
+        state.prompt = first ? NoodleLines.water[0] : NoodleLines.water.randomElement()!
     }
 
     private func show(mode: NoodleState.Mode) {

@@ -232,8 +232,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 DispatchQueue.main.async { self?.wellness?.showEyes() }
                 return "ok"
             }
-            if path == "/water-test" {
-                DispatchQueue.main.async { self?.noodle?.showWater() }
+            if path == "/water-test" {         // ?first=1: always the first water line
+                let first = parts.count > 1 && parts[1] == "first=1"
+                DispatchQueue.main.async { self?.noodle?.showWater(first: first) }
                 return "ok"
             }
             if path == "/pet-test" {
