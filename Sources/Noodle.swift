@@ -19,9 +19,8 @@ final class NoodleController {
 
     static let panelSize = CGSize(width: 420, height: 240)
 
-    /// The pet's level (what Noodle wears) and where his XP goes. Set by AppDelegate.
-    var levelProvider: () -> Int = { 1 }
-    var onReward: (PetStore.Reward) -> Void = { _ in }
+    /// How far Noodle has cooked this week (1 dry … 5 full ramen). Set by AppDelegate.
+    var stageProvider: () -> Int = { 1 }
 
     init(settings: NoodleSettings) {
         self.settings = settings
@@ -89,19 +88,19 @@ final class NoodleController {
     func showWater() {
         guard !state.visible else { return }
         show(mode: .water)
-        state.prompt = .water
+        state.prompt = NoodleLines.water.randomElement()!
     }
 
     private func show(mode: NoodleState.Mode) {
         guard !state.visible else { return }
         state.mode = mode
-        state.level = levelProvider()
+        state.stage = stageProvider()
         // Bottom-left corner of the screen you are on.
         if let screen = NSScreen.main {
             let f = screen.visibleFrame
             panel.setFrameOrigin(NSPoint(x: f.minX + 16, y: f.minY + 12))
         }
-        state.prompt = NoodlePrompt.moveLines.randomElement()!
+        state.prompt = NoodleLines.move.randomElement()!
         panel.orderFrontRegardless()
         // The view slides itself in with a spring when `visible` becomes true.
         withAnimation(.spring(response: 0.55, dampingFraction: 0.7)) { state.visible = true }
@@ -119,7 +118,7 @@ final class NoodleController {
     func showBreak() {
         guard settings.isActive, !paused else { return }
         show()
-        state.prompt = .breakTime
+        state.prompt = NoodleLines.breakTime.randomElement()!
     }
 
     private func hide() {
@@ -131,15 +130,13 @@ final class NoodleController {
         }
     }
 
-    /// The "yes" answer: XP for that action, a happy bounce, bye.
+    /// The "yes" answer: a happy bounce, bye.
     private func primaryTapped() {
         switch state.prompt.kind {
         case .water:
-            onReward(.water)
             state.bounces += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) { [weak self] in self?.hide() }
         case .move, .breakTime:
-            onReward(.stoodUp)
             stoodUp()
         }
     }
@@ -169,10 +166,10 @@ final class NoodleController {
 final class NoodleState {
     enum Mode { case standUp, water }
     var mode = Mode.standUp
-    var level = 1
+    var stage = 1
     var visible = false
     var bounces = 0
-    var prompt = NoodlePrompt.moveLines[0]
+    var prompt = NoodleLines.move[0]
 }
 
 /// What Noodle says, and the two answers that fit it.
@@ -186,20 +183,6 @@ struct NoodlePrompt {
     let yes: String
     let no: String
     var kind = Kind.move
-
-    static let later = "עוד \(Int(Config.snoozeMinutes)) דק׳"
-    /// The stand-up reminders (one is picked at random).
-    static let moveLines = [
-        NoodlePrompt(text: "ישבת כבר \(Int(Config.noodleAfterMinutes)) דקות! קום למתוח רגליים 🦵", yes: "קמתי!", no: later),
-        NoodlePrompt(text: "הפסקה קטנה? כוס מים ומתיחה 💧", yes: "הלכתי לשתות", no: later),
-        NoodlePrompt(text: "תן לעיניים לנוח: תסתכל רחוק 20 שניות 👀", yes: "הסתכלתי", no: later),
-        NoodlePrompt(text: "קום, תתמתח, ותחזור כמו חדש 💪", yes: "נמתחתי", no: later),
-        NoodlePrompt(text: "זמן לסיבוב קטן בחדר! 🚶", yes: "הלכתי", no: later),
-    ]
-    static let water = NoodlePrompt(text: "כוס מים? 💧", yes: "שתיתי", no: "אחר כך", kind: .water)
-    static let breakTime = NoodlePrompt(
-        text: "כל הכבוד! 🎉 עכשיו \(Config.breakAfterFocusMinutes) דקות הפסקה: קום ותתמתח 🙆",
-        yes: "יוצא להפסקה", no: "ממשיך לעבוד", kind: .breakTime)
 }
 
 // MARK: - The view
@@ -214,7 +197,7 @@ struct NoodleView: View {
             // Only exists while visible, so its endless animations don't use CPU the rest of the time.
             if state.visible {
                 HStack(alignment: .bottom, spacing: 6) {
-                    NoodleCharacter(bounces: state.bounces, level: state.level, holdingGlass: state.mode == .water)
+                    NoodleCharacter(bounces: state.bounces, stage: state.stage, holdingGlass: state.mode == .water)
                         .frame(width: 110, height: 120)
                         .scaleEffect(state.mode == .water ? 0.8 : 1, anchor: .bottom)   // water: a smaller visit
                     SpeechBubble(prompt: state.prompt, onStoodUp: onStoodUp, onSnooze: onSnooze)
@@ -271,67 +254,17 @@ private struct PillButton: ButtonStyle {
     }
 }
 
-/// Noodle: a round yellow blob with eyes, blush and a waving arm. Drawn only with SwiftUI shapes.
+/// Noodle: this week's ramen noodle (see NoodleArt), breathing gently, bouncing when you answer "yes".
 struct NoodleCharacter: View {
     var bounces: Int
-    /// Pet level: 2 sprout, 3 scarf, 4 sunglasses, 5 crown (each level keeps the earlier items).
-    var level = 1
+    /// 1 dry · 2 cooked · 3 in the bowl · 4 with toppings · 5 full ramen
+    var stage = 1
     var holdingGlass = false
 
-    private let yellow = Color(red: 1.0, green: 0.84, blue: 0.25)
-    private let yellowDark = Color(red: 0.95, green: 0.70, blue: 0.12)
-
     var body: some View {
-        ZStack {
-            // Waving arm (behind the body, on the right shoulder)
-            VStack(spacing: -4) {
-                Circle().fill(yellow).frame(width: 18, height: 18)          // hand
-                Capsule().fill(yellowDark).frame(width: 13, height: 34)     // arm
-            }
-            .phaseAnimator([-10.0, 35.0]) { arm, angle in
-                arm.rotationEffect(.degrees(angle), anchor: .bottom)    // wave from the shoulder
-            } animation: { _ in .easeInOut(duration: 0.35) }
-            .offset(x: 48, y: -38)
-
-            // Feet
-            HStack(spacing: 22) {
-                Ellipse().fill(yellowDark).frame(width: 22, height: 12)
-                Ellipse().fill(yellowDark).frame(width: 22, height: 12)
-            }
-            .offset(y: 46)
-
-            // Body
-            Ellipse()
-                .fill(LinearGradient(colors: [yellow, yellowDark], startPoint: .top, endPoint: .bottom))
-                .frame(width: 96, height: 90)
-                .overlay(Ellipse().fill(.white.opacity(0.35)).frame(width: 30, height: 16).offset(x: -20, y: -28))
-
-            // Face
-            Group {
-                if level >= 4 {
-                    Sunglasses().offset(y: -6)
-                } else {
-                    HStack(spacing: 24) { Eye(); Eye() }.offset(y: -6)
-                }
-                HStack(spacing: 44) {
-                    Ellipse().fill(Color.pink.opacity(0.55)).frame(width: 15, height: 9)
-                    Ellipse().fill(Color.pink.opacity(0.55)).frame(width: 15, height: 9)
-                }
-                .offset(y: 10)
-                Smile()
-                    .stroke(.black.opacity(0.8), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                    .frame(width: 18, height: 7)
-                    .offset(y: 12)
-            }
-
-            // What Noodle has earned (see PetStore)
-            if level >= 3 { Scarf().offset(y: 30) }
-            if level >= 5 {
-                Crown().offset(y: -58)
-            } else if level >= 2 {
-                Sprout().offset(y: -54)
-            }
-            if holdingGlass { WaterGlass().offset(x: -52, y: 14) }
+        ZStack(alignment: .bottom) {
+            NoodleArt(stage: stage)
+            if holdingGlass { WaterGlass().offset(x: stage >= 3 ? -50 : -24, y: stage >= 3 ? -34 : -14) }
         }
         // Gentle "breathing" all the time
         .phaseAnimator([1.0, 1.04]) { body, scale in
@@ -348,89 +281,6 @@ struct NoodleCharacter: View {
                 SpringKeyframe(0, duration: 0.25)
             }
         }
-    }
-}
-
-private struct Eye: View {
-    var body: some View {
-        Circle()
-            .fill(.black.opacity(0.85))
-            .frame(width: 12, height: 12)
-            .overlay(Circle().fill(.white).frame(width: 4, height: 4).offset(x: -2, y: -2))
-    }
-}
-
-private struct Smile: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY),
-                          control: CGPoint(x: rect.midX, y: rect.maxY * 2))
-        return path
-    }
-}
-
-// MARK: - Things Noodle earns (all plain shapes)
-
-/// Level 2: a little sprout on his head.
-private struct Sprout: View {
-    var body: some View {
-        ZStack {
-            Capsule().fill(Color(red: 0.3, green: 0.6, blue: 0.25)).frame(width: 3, height: 14).offset(y: 4)
-            Ellipse().fill(Color(red: 0.4, green: 0.78, blue: 0.3)).frame(width: 14, height: 8)
-                .rotationEffect(.degrees(-30)).offset(x: -7, y: -3)
-            Ellipse().fill(Color(red: 0.4, green: 0.78, blue: 0.3)).frame(width: 14, height: 8)
-                .rotationEffect(.degrees(30)).offset(x: 7, y: -3)
-        }
-    }
-}
-
-/// Level 3: a red scarf.
-private struct Scarf: View {
-    var body: some View {
-        ZStack {
-            Capsule().fill(Color(red: 0.88, green: 0.25, blue: 0.3)).frame(width: 78, height: 12)
-            RoundedRectangle(cornerRadius: 3).fill(Color(red: 0.78, green: 0.18, blue: 0.25))
-                .frame(width: 11, height: 22).rotationEffect(.degrees(12)).offset(x: 22, y: 12)
-        }
-    }
-}
-
-/// Level 4: sunglasses (instead of the eyes).
-private struct Sunglasses: View {
-    var body: some View {
-        HStack(spacing: 4) {
-            RoundedRectangle(cornerRadius: 5).fill(.black.opacity(0.88)).frame(width: 22, height: 13)
-            Capsule().fill(.black.opacity(0.88)).frame(width: 8, height: 3)
-            RoundedRectangle(cornerRadius: 5).fill(.black.opacity(0.88)).frame(width: 22, height: 13)
-        }
-        .overlay(Capsule().fill(.white.opacity(0.5)).frame(width: 7, height: 2).offset(x: -16, y: -3))
-    }
-}
-
-/// Level 5: a golden crown.
-private struct Crown: View {
-    var body: some View {
-        CrownShape()
-            .fill(LinearGradient(colors: [Color(red: 1, green: 0.85, blue: 0.3), Color(red: 0.95, green: 0.65, blue: 0.1)],
-                                 startPoint: .top, endPoint: .bottom))
-            .frame(width: 40, height: 22)
-            .overlay(Circle().fill(Color(red: 0.9, green: 0.2, blue: 0.35)).frame(width: 6, height: 6).offset(y: 4))
-    }
-}
-
-private struct CrownShape: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.3))
-        p.addLine(to: CGPoint(x: r.width * 0.25, y: r.midY))
-        p.addLine(to: CGPoint(x: r.midX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.width * 0.75, y: r.midY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY + r.height * 0.3))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-        p.closeSubpath()
-        return p
     }
 }
 

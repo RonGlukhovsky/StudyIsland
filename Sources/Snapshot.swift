@@ -10,7 +10,14 @@ enum Snapshot {
     @MainActor
     static func render(_ what: String, to path: String) {
         FocusTimer.persistColors = false
-        PetStore.shared.setDemo(xp: 520, streak: 4)      // sample data only (not saved)
+        // Sample data only (not saved): 7.5 focus hours this week, 4 past weeks on the shelf.
+        let week: TimeInterval = 7 * 24 * 3600
+        PetStore.shared.setDemo(minutes: 450, streak: 4, shelf: [
+            .init(weekStart: Date().addingTimeInterval(-4 * week), stage: 2, minutes: 190),
+            .init(weekStart: Date().addingTimeInterval(-3 * week), stage: 3, minutes: 480),
+            .init(weekStart: Date().addingTimeInterval(-2 * week), stage: 5, minutes: 1260),
+            .init(weekStart: Date().addingTimeInterval(-1 * week), stage: 4, minutes: 800),
+        ])
         let todo = TodoStore(load: false)
         todo.setDemoItems([
             TodoItem(title: "לסיים תרגיל 4 בפיזיקה", done: true, doneAt: Date()),
@@ -61,10 +68,10 @@ enum Snapshot {
             view = AnyView(RecapCard(data: data).background(Color(white: 0.85)))
         case "pet":
             view = AnyView(HStack(alignment: .bottom, spacing: 14) {
-                ForEach(1...5, id: \.self) { level in
+                ForEach(1...5, id: \.self) { stage in
                     VStack(spacing: 6) {
-                        NoodleCharacter(bounces: 0, level: level).frame(width: 110, height: 130)
-                        Text("רמה \(level) · \(PetStore.levelNames[level])").font(.system(size: 12, weight: .semibold))
+                        NoodleCharacter(bounces: 0, stage: stage).frame(width: 110, height: 130)
+                        Text("\(NoodleLines.stageNames[stage]) · \(Int(Config.cookStageHours[stage - 1])) ש׳").font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.black.opacity(0.75))
                     }
                 }
@@ -73,8 +80,8 @@ enum Snapshot {
             let state = NoodleState()
             state.visible = true
             state.mode = .water
-            state.level = 3
-            state.prompt = .water
+            state.stage = 3
+            state.prompt = NoodleLines.water[0]
             view = AnyView(NoodleView(state: state).background(Color(white: 0.85)))
         case "palette":
             let model = CoursePaletteModel(calendar: nil, focus: nil)
@@ -100,8 +107,8 @@ enum Snapshot {
             }.padding(20).background(Color(white: 0.7)))
         case "noodlelines":
             // Each kind of Noodle message with its own answers.
-            let prompts = [NoodlePrompt.moveLines[0], NoodlePrompt.moveLines[3], NoodlePrompt.moveLines[4],
-                           NoodlePrompt.water, NoodlePrompt.breakTime]
+            let prompts = [NoodleLines.move[0], NoodleLines.move[3], NoodleLines.move[4],
+                           NoodleLines.water[0], NoodleLines.breakTime[0]]
             view = AnyView(VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(prompts.enumerated()), id: \.offset) { _, prompt in
                     let state = NoodleState()
@@ -113,7 +120,7 @@ enum Snapshot {
             view = AnyView(VStack(spacing: 6) {
                 make([("UserPromptSubmit", "StudyIsland", false)], peek: IslandAlert(kind: .eyes, project: ""))
                 make([("UserPromptSubmit", "StudyIsland", false)],
-                     peek: IslandAlert(kind: .levelUp, project: "", detail: "רמה 3! נודל עם צעיף"))
+                     peek: IslandAlert(kind: .levelUp, project: "", detail: NoodleLines.stageUp[3]))
             }.padding(.vertical, 6).background(Color(white: 0.85)))
         case "classopen":
             view = AnyView(islandView(todo: todo, inClass: true))

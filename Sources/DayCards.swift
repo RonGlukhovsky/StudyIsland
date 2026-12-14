@@ -15,7 +15,7 @@ struct BriefingData {
     var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
-        case 5..<12: return "בוקר טוב! ☀️"
+        case 5..<12: return NoodleLines.morning
         case 12..<17: return "צהריים טובים! 🌤️"
         case 17..<21: return "ערב טוב! 🌆"
         default: return "לילה טוב! 🌙"
@@ -282,7 +282,7 @@ struct BriefingCard: View {
                     .font(.system(size: 13)).foregroundStyle(.green)
             }
 
-            CardButton(title: "יאללה! 💪", action: onClose)
+            CardButton(title: NoodleLines.morningButton, action: onClose)
         }
     }
 }
@@ -294,7 +294,7 @@ struct RecapCard: View {
     var body: some View {
         Card(onClose: onClose) {
             HStack(alignment: .center, spacing: 10) {
-                NoodleCharacter(bounces: 0, level: PetStore.shared.level)
+                NoodleCharacter(bounces: 0, stage: PetStore.shared.stage)
                     .frame(width: 70, height: 76)
                     .scaleEffect(0.62)
                     .frame(width: 70, height: 76)
@@ -312,6 +312,10 @@ struct RecapCard: View {
                 Stat(number: data.classes.count, label: "שיעורים", color: .purple)
             }
             PetBadge(pet: PetStore.shared, dark: false)
+            if !PetStore.shared.shelf.isEmpty {
+                SectionTitle(text: "המדף שלי")
+                ShelfOfBowls(bowls: PetStore.shared.shelf)
+            }
 
             if !data.focus.isEmpty {
                 SectionTitle(text: "דקות ריכוז לפי קורס")
@@ -346,7 +350,8 @@ struct RecapCard: View {
                     .font(.system(size: 13)).foregroundStyle(.black.opacity(0.75)).lineLimit(2)
             }
 
-            CardButton(title: "לילה טוב 🌙", note: "נשמר ביומן הימים", action: onClose)
+            Text(NoodleLines.night).font(.system(size: 13)).foregroundStyle(.black.opacity(0.6))
+            CardButton(title: NoodleLines.nightButton, note: "נשמר ביומן הימים", action: onClose)
         }
     }
 }

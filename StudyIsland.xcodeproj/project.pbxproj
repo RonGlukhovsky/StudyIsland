@@ -16,6 +16,7 @@
 		1D2D0F926730C744457747E6 /* statusline.sh in Resources */ = {isa = PBXBuildFile; fileRef = 1F3C2A375E90310D79678C74 /* statusline.sh */; };
 		21A31C1066B36B36CA1F1193 /* MoodleCourses.swift in Sources */ = {isa = PBXBuildFile; fileRef = D29C543C6CC93AE0F72B2B77 /* MoodleCourses.swift */; };
 		241DFC946BAF750FC1960AC6 /* HookServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000C69617F80AD39C394823E /* HookServer.swift */; };
+		2426F7D72B86783130377B19 /* NoodleLines.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1975CB09A9211CF4858EBC3 /* NoodleLines.swift */; };
 		3E1781EC88B3839A96871AE4 /* Shelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97E9ADAB5416D9B6852CCA83 /* Shelf.swift */; };
 		4C86195E400DB33D085A534F /* IslandController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A876A67B20FEE8470EAF851F /* IslandController.swift */; };
 		5137446E667D53DB949CAB1C /* NoodleSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C68895F6AFCC2BD24B1D19 /* NoodleSettings.swift */; };
@@ -33,6 +34,7 @@
 		8D5CADBB2852DB46778C0F2E /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C3178B1470D71000CD62B6 /* Snapshot.swift */; };
 		8EDFCF2AB87C74CA5BF9DE53 /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A263AA81DAC688B6FB7FE35C /* Onboarding.swift */; };
 		ABEE1DF20009420E9E60D0CD /* Workspaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B1F44E69FD93D7D342A84D /* Workspaces.swift */; };
+		B3149D7B8717E014764F11C6 /* NoodleArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB02B9F8F398477F61BDB08A /* NoodleArt.swift */; };
 		B41B8305799E2AD9F4A57454 /* Noodle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D35E3808637BD194CE6B3FEB /* Noodle.swift */; };
 		B529859FE68C3068D5B33282 /* TodoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F304A475BF82D7352E5A452 /* TodoStore.swift */; };
 		B7FCAFF238A522592E8B34DA /* approve.sh in Resources */ = {isa = PBXBuildFile; fileRef = 0082966D6427B8B9689E0F95 /* approve.sh */; };
@@ -75,8 +77,10 @@
 		BD707A12CB99A3AF30FC6874 /* HotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKey.swift; sourceTree = "<group>"; };
 		C24E39CD2E6BFE70364530B1 /* StudyIsland.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StudyIsland.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C72FD1C2AD3A03A535E36947 /* uninstall-hooks.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "uninstall-hooks.sh"; sourceTree = "<group>"; };
+		D1975CB09A9211CF4858EBC3 /* NoodleLines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoodleLines.swift; sourceTree = "<group>"; };
 		D29C543C6CC93AE0F72B2B77 /* MoodleCourses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodleCourses.swift; sourceTree = "<group>"; };
 		D35E3808637BD194CE6B3FEB /* Noodle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Noodle.swift; sourceTree = "<group>"; };
+		DB02B9F8F398477F61BDB08A /* NoodleArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoodleArt.swift; sourceTree = "<group>"; };
 		DEDF4C095DF31A7A48C1CB0F /* UserConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserConfig.swift; sourceTree = "<group>"; };
 		EA54A98D691EA44C5565BC56 /* TodoPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoPanel.swift; sourceTree = "<group>"; };
 		EB17989190CAA2989B036B67 /* Wellness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wellness.swift; sourceTree = "<group>"; };
@@ -126,6 +130,8 @@
 				785D11F24A8C32912AEBBEA4 /* MenuBar.swift */,
 				D29C543C6CC93AE0F72B2B77 /* MoodleCourses.swift */,
 				D35E3808637BD194CE6B3FEB /* Noodle.swift */,
+				DB02B9F8F398477F61BDB08A /* NoodleArt.swift */,
+				D1975CB09A9211CF4858EBC3 /* NoodleLines.swift */,
 				15C68895F6AFCC2BD24B1D19 /* NoodleSettings.swift */,
 				A263AA81DAC688B6FB7FE35C /* Onboarding.swift */,
 				F886B56B89896ABD5AC773B9 /* Pet.swift */,
@@ -244,6 +250,8 @@
 				556E6D2EE778091669903046 /* MenuBar.swift in Sources */,
 				21A31C1066B36B36CA1F1193 /* MoodleCourses.swift in Sources */,
 				B41B8305799E2AD9F4A57454 /* Noodle.swift in Sources */,
+				B3149D7B8717E014764F11C6 /* NoodleArt.swift in Sources */,
+				2426F7D72B86783130377B19 /* NoodleLines.swift in Sources */,
 				5137446E667D53DB949CAB1C /* NoodleSettings.swift in Sources */,
 				8EDFCF2AB87C74CA5BF9DE53 /* Onboarding.swift in Sources */,
 				64EEFC717735D1D77F5A0BAF /* Pet.swift in Sources */,

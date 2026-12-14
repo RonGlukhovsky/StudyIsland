@@ -38,6 +38,13 @@ enum Config {
     /// scripts/approve.sh has a hard cap of 25s, so keep this below that.
     static let approvalTimeoutSeconds: Double = 20
 
+    // MARK: Noodle cooks (Pet.swift)
+
+    /// Focus hours this week for each stage: dry, cooked, in the bowl, with toppings, full ramen.
+    static let cookStageHours: [Double] = [0, 2, 6, 12, 20]
+    /// The week (and a new bowl) starts Sunday at this hour.
+    static let weekStartHour: Double = 5
+
     // MARK: Water and eyes (through Noodle)
 
     /// 20-20-20: every 20 minutes, look 20 feet (~6 m) away for 20 seconds.

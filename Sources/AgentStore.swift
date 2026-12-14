@@ -327,8 +327,9 @@ final class AgentStore {
         DispatchQueue.main.asyncAfter(deadline: .now() + Config.eyesSeconds, execute: onDone)
     }
 
-    func showLevelUp(_ level: Int) {
-        show(IslandAlert(kind: .levelUp, project: "", detail: "רמה \(level)! \(PetStore.levelNames[level])"),
+    /// Noodle reached a new stage this week ("נכנסתי לקערה!"), or a new week's bowl started.
+    func showStageUp(_ text: String) {
+        show(IslandAlert(kind: .levelUp, project: "", detail: text),
              sound: "Hero", seconds: Config.classPeekSeconds)
     }
 

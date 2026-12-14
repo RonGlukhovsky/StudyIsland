@@ -46,9 +46,27 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         water.state = WellnessController.waterEnabled ? .on : .off
         menu.addItem(water)
         let pet = PetStore.shared
-        let level = NSMenuItem(title: "נודל ברמה \(pet.level) · \(pet.xp) XP · 🔥 \(pet.streak)", action: nil, keyEquivalent: "")
+        let level = NSMenuItem(title: "נודל \(pet.stageName) · \(pet.hoursText) ריכוז השבוע" + (pet.streak > 0 ? " · 🔥 \(pet.streak)" : ""),
+                               action: nil, keyEquivalent: "")
         level.isEnabled = false
         menu.addItem(level)
+        // The shelf: last weeks' bowls.
+        let shelfItem = NSMenuItem(title: "המדף שלי (\(pet.shelf.count) קערות)", action: nil, keyEquivalent: "")
+        let shelfMenu = NSMenu()
+        if pet.shelf.isEmpty {
+            let none = NSMenuItem(title: "עוד אין קערות. הראשונה תעלה למדף ביום ראשון", action: nil, keyEquivalent: "")
+            none.isEnabled = false
+            shelfMenu.addItem(none)
+        }
+        for bowl in pet.shelf.reversed() {
+            let hours = String(format: "%.1f", Double(bowl.minutes) / 60)
+            let line = NSMenuItem(title: "שבוע \(bowl.weekStart.formatted(.dateTime.day().month())) · \(NoodleLines.stageNames[bowl.stage]) · \(hours) ש׳",
+                                  action: nil, keyEquivalent: "")
+            line.isEnabled = false
+            shelfMenu.addItem(line)
+        }
+        shelfItem.submenu = shelfMenu
+        menu.addItem(shelfItem)
         menu.addItem(item("השתק לשעה", #selector(muteHour)))
         menu.addItem(item("השתק עד מחר", #selector(muteTomorrow)))
         if noodle.isMuted {

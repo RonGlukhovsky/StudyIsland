@@ -128,6 +128,21 @@ final class FocusTimer {
         return total.map { ($0.key, $0.value) }.sorted { $0.minutes > $1.minutes }
     }
 
+    /// Focus minutes of blocks that started between two times (Noodle's week).
+    static func minutes(from start: Date, to end: Date) -> Int {
+        guard let text = try? String(contentsOf: logURL, encoding: .utf8) else { return 0 }
+        let iso = ISO8601DateFormatter()
+        var total = 0
+        for line in text.split(separator: "\n") {
+            guard let json = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
+                  let started = (json["start"] as? String).flatMap(iso.date(from:)),
+                  started >= start, started < end,
+                  let minutes = json["minutes"] as? Int else { continue }
+            total += minutes
+        }
+        return total
+    }
+
     static func dayString(_ date: Date) -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"

@@ -38,10 +38,12 @@ servers, no accounts, and no AI calls: everything runs locally from your calenda
 
 **Noodle 🟡**
 - Stand-up, water and 20-20-20 eye reminders, with answers that fit each question.
-- Noodle **grows**: XP from good habits, levels 1–5 (sprout, scarf, sunglasses, crown) and a streak
-  that pauses instead of resetting.
+- Noodle is a **ramen noodle that cooks with your focus time**: every week starts as a dry noodle and,
+  with the focus-timer hours of that week (0 / 2 / 6 / 12 / 20 h), becomes cooked, a bowl, a bowl with
+  toppings and a full ramen. On Sunday the bowl goes on a shelf and a new week starts. A weak week is just
+  a smaller bowl. All of Noodle's lines are in `Sources/NoodleLines.swift`.
 
-| Noodle's levels | Water | Eyes peek & level-up |
+| Noodle's cooking stages | Water | Eyes peek & new stage |
 |---|---|---|
 | ![levels](screenshot-pet.png) | ![water](screenshot-water.png) | ![eyes](screenshot-eyes.png) |
 

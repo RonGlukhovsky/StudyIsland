@@ -243,7 +243,10 @@ private struct PeekIcon: View {
         if alert.kind == .eyes {
             EyesCountdown(start: alert.created)
         } else if alert.kind == .levelUp {
-            Confetti()
+            ZStack {           // Noodle's new stage, with confetti
+                Confetti()
+                NoodleArt(stage: PetStore.shared.stage).frame(width: 20, height: 22)
+            }
         } else {
             Image(systemName: Self.symbol(for: alert.kind))
                 .font(.system(size: 14))
@@ -366,7 +369,7 @@ private struct ExpandedContent: View {
                 ShelfRow(shelf: ShelfStore.shared, dropTargeted: dropTargeted)
             }
 
-            // Today in Claude Code (measured) + Noodle's level and streak
+            // Today in Claude Code (measured) + how far Noodle cooked this week
             UsageLine(usage: UsageStats.shared)
                 .frame(maxWidth: .infinity, alignment: .leading)
             PetBadge(pet: PetStore.shared)
@@ -711,8 +714,8 @@ private struct AlertBanner: View {
         case .classStart: "מצב שיעור"
         case .classEnd: alert.detail.map { "סיימו בינתיים: \($0)" } ?? "השיעור נגמר"
         case .focusDone: "כל הכבוד! הפסקה \(Config.breakAfterFocusMinutes)′"
-        case .levelUp: alert.detail ?? "רמה חדשה!"
-        case .eyes: "תסתכל רחוק 20 שניות 👀"
+        case .levelUp: alert.detail ?? "התבשלתי!"
+        case .eyes: NoodleLines.eyes.randomElement()!
         }
     }
 

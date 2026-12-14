@@ -88,26 +88,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         focus.onFinish = { [weak self] block in
             self?.store.focusFinished(block)
             self?.noodle?.showBreak()
-            self?.pet.award(.focusBlock)
+            self?.pet.countFocusBlock()
         }
         FocusMenu.shared.focus = focus
         FocusMenu.shared.calendar = calendar
         dayCards = DayCardsController(calendar: calendar, todo: todo, focus: focus)
 
-        // Noodle grows (XP, levels, streak) + water and eyes reminders.
-        pet.onLevelUp = { [weak self] level in self?.store.showLevelUp(level) }
+        // Noodle cooks with this week's focus hours + water and eyes reminders.
+        pet.onStageUp = { [weak self] stage in self?.store.showStageUp(NoodleLines.stageUp[stage]) }
+        pet.onNewWeek = { [weak self] in self?.store.showStageUp(NoodleLines.newWeek) }
         todo.onChecked = { [weak self] id in
             guard let self, self.rewardedTasks.insert(id).inserted else { return }
-            self.pet.award(.task)
+            self.pet.countTask()
         }
-        noodle?.levelProvider = { PetStore.shared.level }
-        noodle?.onReward = { [weak self] reward in self?.pet.award(reward) }
+        noodle?.stageProvider = { PetStore.shared.stage }
         let wellness = WellnessController(settings: noodleSettings)
         wellness.isBusy = { [weak self] in
             guard let self else { return true }
             return self.store.inClass || self.focus.current != nil
         }
-        wellness.showEyes = { [weak self] in self?.store.showEyes { self?.pet.award(.eyes) } }
+        wellness.showEyes = { [weak self] in self?.store.showEyes {} }
         wellness.showWater = { [weak self] in self?.noodle?.showWater() }
         self.wellness = wellness
 
@@ -197,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 return "ok"
             }
-            // tests: /eyes-test, /water-test, /pet-test?xp=100 or ?level=3
+            // tests: /eyes-test, /water-test, /pet-test?minutes=120 (test focus time this week), ?week=next (new week), ?reset=1
             // tests: /palette (open it), /shelf-test?path=/file, /usage (today's numbers)
             // test: /submit-test marks the last radar item "הגשתי ✓", /submit-test?undo=1 takes it back
             if path == "/submit-test" {
@@ -241,9 +241,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let number = Int(query.split(separator: "=").last ?? "") ?? 0
                 return DispatchQueue.main.sync { () -> String in
                     guard let self else { return "" }
-                    if query.hasPrefix("xp=") { self.pet.debugAdd(xp: number) }
-                    if query.hasPrefix("level=") { self.pet.debugSetLevel(number) }
-                    return "level=\(self.pet.level) xp=\(self.pet.xp) streak=\(self.pet.streak)"
+                    if query.hasPrefix("minutes=") { self.pet.debugAdd(minutes: number) }
+                    if query == "week=next" { self.pet.debugNewWeek() }
+                    if query.hasPrefix("reset=") { self.pet.debugReset() }
+                    if query.hasPrefix("dropshelf=") { self.pet.debugDropShelf(last: number) }
+                    let p = self.pet
+                    return "stage=\(p.stage) \(p.stageName) minutes=\(p.weekMinutes) shelf=\(p.shelf.map { "\($0.stage):\($0.minutes)" }.joined(separator: ",")) streak=\(p.streak)"
                 }
             }
             if path == "/briefing" {          // test: curl -X POST http://127.0.0.1:47823/briefing
